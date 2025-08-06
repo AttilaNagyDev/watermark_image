@@ -1,12 +1,14 @@
 from tkinter import *
+from tkinter import filedialog
 from tkinter.ttk import Combobox
+from PIL import Image, ImageDraw, ImageFont, ImageTk, ImageShow
 
 GREY = "#5C6672"
 FONT = ("Arial", 14)
 BOLD_FONT = ("Arial", 14, "bold")
 
 
-# -------------------------------------------- CENTER WINDOW ON SCREEN ----------------------------------------------- #
+# ----------------------------------------------- CENTER WINDOW ON SCREEN ----------------------------------------------
 def center_window(window, width, height):
     """Gets screen size and positions program window in the middle of the screen"""
 
@@ -22,7 +24,18 @@ def center_window(window, width, height):
     window.geometry('%dx%d+%d+%d' % (width, height, x, y))
 
 
-# --------------------------------------------------- UI SETUP ------------------------------------------------------ #
+# -------------------------------------------------- IMAGE PROCESSING --------------------------------------------------
+def open_image():
+    """Opens image in default window"""
+    # Select an image file
+    image_file = filedialog.askopenfilename(filetypes=(("JPG", "*.jpg"), ("JPEG", "*.jpeg"), ("PNG", "*.png")))
+
+    # Open image in default Image Viewer
+    with Image.open(f"{image_file}").convert("RGBA") as base_image:
+        ImageShow.show(base_image)
+
+
+# ------------------------------------------------------ UI SETUP ------------------------------------------------------
 app_window = Tk()
 app_window.title("Image Watermark")
 app_window.config(padx=25, pady=35, width=800, height=600)
@@ -30,7 +43,7 @@ app_window.resizable(width=False, height=False)
 center_window(app_window, 800, 600)
 
 # Open Image Button
-open_image_button = Button(text="Open Image", command="", font=FONT, takefocus=True)
+open_image_button = Button(text="Open Image", command=open_image, font=FONT, takefocus=True)
 open_image_button.place(x=5, y=10, anchor='w', width=150)
 
 # Watermark Text Field
@@ -52,9 +65,9 @@ watermark_position_list.place(x=484, y=26, anchor='s')
 preview_image_button = Button(text="Preview Image", command="", font=FONT)
 preview_image_button.place(x=596, y=10, anchor='w', width=150)
 
-# Image Frame
-image_frame = Frame(app_window, width=740, height=465, borderwidth=2, relief='sunken')
-image_frame.place(x=5, y=35)
+# # Image Frame
+# image_frame = Frame(app_window, width=740, height=465, borderwidth=2, relief='sunken')
+# image_frame.place(x=5, y=35)
 
 # Save Image Button
 save_image_button = Button(text="Save Image", command="", font=FONT)
