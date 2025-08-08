@@ -44,7 +44,7 @@ def open_image():
 
     # Create Canvas
     canvas_width = 1140
-    canvas_height = 668
+    canvas_height = 690
     canvas = Canvas(app_window, width=canvas_width, height=canvas_height)
 
 
@@ -58,7 +58,7 @@ def open_image():
                                        .resize(size=(resized_width, int(resized_height))))
             canvas.image = image
             canvas.place(x=5, y=35)
-            canvas.create_image(570, 334, image=image)
+            canvas.create_image(canvas_width / 2, canvas_height / 2, image=image)
 
     elif portrait:
 
@@ -70,7 +70,7 @@ def open_image():
                                        .resize(size=(int(resized_width), resized_height)))
             canvas.image = image
             canvas.place(x=5, y=35)
-            canvas.create_image(570, 334, image=image)
+            canvas.create_image(canvas_width / 2, canvas_height / 2, image=image)
 
     elif square:
 
@@ -82,7 +82,7 @@ def open_image():
                                        .resize(size=(resized_width, resized_height)))
             canvas.image = image
             canvas.place(x=5, y=35)
-            canvas.create_image(570, 334, image=image)
+            canvas.create_image(canvas_width / 2, canvas_height / 2, image=image)
 
 
 def place_watermark():
@@ -128,26 +128,32 @@ open_image_button.place(x=5, y=10, anchor='w', width=150)
 
 # Watermark Text Field
 watermark_text_label = Label(text="Watermark text", font=FONT)
-watermark_text_label.place(x=270, y=2, anchor='s')
+watermark_text_label.place(x=295, y=2, anchor='s')
 watermark_text_entry = Entry(bg="white", fg="black", font=FONT, width=25)
-watermark_text_entry.place(x=270, y=27, anchor='s')
+watermark_text_entry.place(x=295, y=27, anchor='s')
 
 # Watermark Position
 watermark_position_label = Label(text="Watermark Position", font=FONT)
-watermark_position_label.place(x=484, y=2, anchor='s')
+watermark_position_label.place(x=505, y=2, anchor='s')
 watermark_position_list = Combobox(app_window, values=("Top-Left", "Top-Middle", "Top-Right",
                                                        "Mid-Left", "Middle", "Mid-Right",
                                                        "Bottom-Left", "Bottom-Middle", "Bottom-Right"),
                                    background="white", width=20)
-watermark_position_list.place(x=484, y=26, anchor='s')
+watermark_position_list.place(x=505, y=26, anchor='s')
+
+# Watermark Text Color
+watermark_text_color = Label(text="Watermark Text Color", font=FONT)
+watermark_text_color.place(x=710, y=2, anchor='s')
+watermark_text_color_list = Combobox(app_window, values=("White", "Black", "Red", "Green", "Blue",), width=20)
+watermark_text_color_list.place(x=710, y=26, anchor='s')
 
 # Update Preview Button
-update_preview_button = Button(text="Preview Image", command="", font=FONT)
-update_preview_button.place(x=596, y=10, anchor='w', width=150)
+update_preview_button = Button(text="Update Preview", command="", font=FONT)
+update_preview_button.place(x=813, y=10, anchor='w', width=150)
 
 # Save Image Button
 save_image_button = Button(text="Save Image", command="", font=FONT)
-save_image_button.place(x=5, y=725, anchor='w', width=740)
+save_image_button.place(x=998, y=10, anchor='w', width=150)
 
 
 app_window.mainloop()
