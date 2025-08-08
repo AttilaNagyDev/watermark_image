@@ -26,27 +26,63 @@ def center_window(window, width, height):
 
 # -------------------------------------------------- IMAGE PROCESSING --------------------------------------------------
 def open_image():
-    """Opens image in app window"""
+    """Opens image in app window in the canvas"""
+
     # Select an image file
     image_file = filedialog.askopenfilename(filetypes=(("JPG", "*.jpg"), ("JPEG", "*.jpeg"), ("PNG", "*.png")))
 
-    image = ImageTk.PhotoImage(Image.open(image_file).convert("RGBA").resize(size=(740, 466)))
-    image_height = image.height()
-    image_width = image.width()
+    # Open source image
+    source_image = Image.open(image_file)
 
-    canvas = Canvas(app_window, width=740, height=466)
+    # Get source image dimensions
+    image_width, image_height = source_image.size
 
-    if image_width > 740:
-        resized_image = ImageTk.PhotoImage(Image.open(image_file).resize(size=(740, (int(image_width/740) * 466))))
-        canvas.image = resized_image
-    elif image_height > 466:
-        resized_image = ImageTk.PhotoImage(Image.open(image_file).resize(size=((int(image_height/466) * 740), 466)))
-        canvas.image = resized_image
-    else:
-        canvas.image = image
+    # Specify image orientation
+    landscape = image_width > image_height
+    portrait = image_width < image_height
+    square = image_width == image_height
 
-    canvas.place(x=5, y=35)
-    canvas.create_image(370, 233, image=image)
+    # Create Canvas
+    canvas_width = 1140
+    canvas_height = 668
+    canvas = Canvas(app_window, width=canvas_width, height=canvas_height)
+
+
+    if landscape:
+
+        # If image is wider than the canvas, reopen image and scale it down
+        if image_width > canvas_width:
+            resized_width = canvas_width
+            resized_height = (canvas_width / image_width) * image_height
+            image = ImageTk.PhotoImage(Image.open(image_file).convert("RGBA")
+                                       .resize(size=(resized_width, int(resized_height))))
+            canvas.image = image
+            canvas.place(x=5, y=35)
+            canvas.create_image(570, 334, image=image)
+
+    elif portrait:
+
+        # If image is higher than the canvas, reopen image and scale it down
+        if image_height > canvas_height:
+            resized_height = canvas_height
+            resized_width = (canvas_height / image_height) * image_width
+            image = ImageTk.PhotoImage(Image.open(image_file).convert("RGBA")
+                                       .resize(size=(int(resized_width), resized_height)))
+            canvas.image = image
+            canvas.place(x=5, y=35)
+            canvas.create_image(570, 334, image=image)
+
+    elif square:
+
+        # If image is larger than the canvas, reopen image and scale it down
+        if image_height > canvas_height:
+            resized_height = canvas_height
+            resized_width = canvas_height
+            image = ImageTk.PhotoImage(Image.open(image_file).convert("RGBA")
+                                       .resize(size=(resized_width, resized_height)))
+            canvas.image = image
+            canvas.place(x=5, y=35)
+            canvas.create_image(570, 334, image=image)
 
 
 def place_watermark():
@@ -82,9 +118,9 @@ def place_watermark():
 # ------------------------------------------------------ UI SETUP ------------------------------------------------------
 app_window = Tk()
 app_window.title("Image Watermark")
-app_window.config(padx=25, pady=35, width=800, height=600)
+app_window.config(padx=25, pady=35, width=1200, height=800)
 app_window.resizable(width=False, height=False)
-center_window(app_window, 800, 600)
+center_window(app_window, 1200, 800)
 
 # Open Image Button
 open_image_button = Button(text="Open Image", command=open_image, font=FONT, takefocus=True)
@@ -105,17 +141,13 @@ watermark_position_list = Combobox(app_window, values=("Top-Left", "Top-Middle",
                                    background="white", width=20)
 watermark_position_list.place(x=484, y=26, anchor='s')
 
-# Preview Image Button
-preview_image_button = Button(text="Preview Image", command="", font=FONT)
-preview_image_button.place(x=596, y=10, anchor='w', width=150)
-
-# # Image Frame
-# image_frame = Frame(app_window, width=740, height=465, borderwidth=2, relief='sunken')
-# image_frame.place(x=5, y=35)
+# Update Preview Button
+update_preview_button = Button(text="Preview Image", command="", font=FONT)
+update_preview_button.place(x=596, y=10, anchor='w', width=150)
 
 # Save Image Button
 save_image_button = Button(text="Save Image", command="", font=FONT)
-save_image_button.place(x=5, y=525, anchor='w', width=740)
+save_image_button.place(x=5, y=725, anchor='w', width=740)
 
 
 app_window.mainloop()
