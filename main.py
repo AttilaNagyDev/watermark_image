@@ -26,13 +26,57 @@ def center_window(window, width, height):
 
 # -------------------------------------------------- IMAGE PROCESSING --------------------------------------------------
 def open_image():
-    """Opens image in default window"""
+    """Opens image in app window"""
     # Select an image file
     image_file = filedialog.askopenfilename(filetypes=(("JPG", "*.jpg"), ("JPEG", "*.jpeg"), ("PNG", "*.png")))
 
-    # Open image in default Image Viewer
-    with Image.open(f"{image_file}").convert("RGBA") as base_image:
-        ImageShow.show(base_image)
+    image = ImageTk.PhotoImage(Image.open(image_file).convert("RGBA").resize(size=(740, 466)))
+    image_height = image.height()
+    image_width = image.width()
+
+    canvas = Canvas(app_window, width=740, height=466)
+
+    if image_width > 740:
+        resized_image = ImageTk.PhotoImage(Image.open(image_file).resize(size=(740, (int(image_width/740) * 466))))
+        canvas.image = resized_image
+    elif image_height > 466:
+        resized_image = ImageTk.PhotoImage(Image.open(image_file).resize(size=((int(image_height/466) * 740), 466)))
+        canvas.image = resized_image
+    else:
+        canvas.image = image
+
+    canvas.place(x=5, y=35)
+    canvas.create_image(370, 233, image=image)
+
+
+def place_watermark():
+    """Place watermark on the image"""
+
+    # Get the watermark text
+    watermark_text = watermark_text_entry.get()
+
+    # Get the positon from the Combobox
+    watermark_position = watermark_position_list.get()
+
+    if watermark_position == "Top-Left":
+        pass
+    elif watermark_position == "Top-Middle":
+        pass
+    elif watermark_position == "Top-Right":
+        pass
+    elif watermark_position == "Mid-Left":
+        pass
+    elif watermark_position == "Middle":
+        pass
+    elif watermark_position == "Mid-Right":
+        pass
+    elif watermark_position == "Bottom-Left":
+        pass
+    elif watermark_position == "Bottom-Middle":
+        pass
+    elif watermark_position == "Bottom-Right":
+        pass
+
 
 
 # ------------------------------------------------------ UI SETUP ------------------------------------------------------
