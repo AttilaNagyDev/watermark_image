@@ -1,8 +1,7 @@
-from stat import UF_IMMUTABLE
 from tkinter import *
 from tkinter import filedialog
 from tkinter.ttk import Combobox
-from PIL import Image, ImageDraw, ImageFont, ImageTk, ImageShow
+from PIL import Image, ImageDraw, ImageFont, ImageTk
 
 UI_FONT = ("Arial", 14)
 IMAGE_FILE = None
@@ -10,6 +9,7 @@ IMAGE_WIDTH = 0
 IMAGE_HEIGHT = 0
 RESIZED_WIDTH = 0
 RESIZED_HEIGHT = 0
+WATERMARKED_PIL_IMAGE = None
 
 
 # ----------------------------------------------- CENTER WINDOW ON SCREEN ----------------------------------------------
@@ -57,9 +57,7 @@ def open_image():
     if height_proportion < width_proportion:
 
         RESIZED_WIDTH = int(IMAGE_WIDTH * height_proportion)
-        print(f"Resized Width: {RESIZED_WIDTH}")
         RESIZED_HEIGHT = canvas_height
-        print(f"Resized Height: {RESIZED_HEIGHT}")
 
         image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA").resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
         canvas.image = image
@@ -69,9 +67,7 @@ def open_image():
     elif width_proportion < height_proportion:
 
         RESIZED_WIDTH = canvas_width
-        print(f"Resized Width: {RESIZED_WIDTH}")
         RESIZED_HEIGHT = int(IMAGE_HEIGHT * width_proportion)
-        print(f"Resized Height: {RESIZED_HEIGHT}")
 
         image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA").resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
         canvas.image = image
@@ -88,6 +84,8 @@ def update_preview(image):
     canvas = Canvas(app_window, width=canvas_width, height=canvas_height + 5)
 
     with Image.open(image).convert("RGBA") as base_image:
+
+        global WATERMARKED_PIL_IMAGE
 
         # Get the watermark text
         watermark_text = watermark_text_entry.get()
@@ -192,12 +190,28 @@ def update_preview(image):
             y = (IMAGE_HEIGHT - text_height - 10) - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        # Create watermarked image
-        watermarked_image = ImageTk.PhotoImage(Image.alpha_composite(base_image, text).convert("RGBA")
-                                               .resize(size=(RESIZED_WIDTH, RESIZED_HEIGHT)))
+        # Create watermarked PIL image
+        WATERMARKED_PIL_IMAGE = Image.alpha_composite(base_image, text).convert("RGBA")
+
+        # Display in canvas
+        watermarked_image = ImageTk.PhotoImage(WATERMARKED_PIL_IMAGE.resize(
+            (RESIZED_WIDTH, RESIZED_HEIGHT)))
         canvas.image = watermarked_image
         canvas.place(x=5, y=35)
-        canvas.create_image(canvas_width/2, (canvas_height/2) + 5, image=watermarked_image)
+        canvas.create_image(canvas_width / 2, (canvas_height / 2) + 5, image=watermarked_image)
+
+
+def save_image():
+
+    # Ask user for the filename to save
+    file_to_save = filedialog.asksaveasfilename(filetypes=(("PNG Image", "*.png"),))
+
+    # Save image
+    WATERMARKED_PIL_IMAGE.save(file_to_save, format="PNG")
+
+    # Open image in default image viewer application
+    with Image.open(file_to_save) as image:
+        image.show()
 
 
 # ------------------------------------------------------ UI SETUP ------------------------------------------------------
@@ -245,7 +259,7 @@ update_preview_button = Button(text="Update Preview",
 update_preview_button.place(x=804, y=10, anchor='w', width=150)
 
 # Save Image Button
-save_image_button = Button(text="Save Image", command="", font=UI_FONT)
+save_image_button = Button(text="Save Image", command=save_image, font=UI_FONT)
 save_image_button.place(x=998, y=10, anchor='w', width=150)
 
 app_window.mainloop()
