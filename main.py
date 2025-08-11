@@ -45,52 +45,35 @@ def open_image():
     # Get source image dimensions
     IMAGE_WIDTH, IMAGE_HEIGHT = source_image.size
 
-    # Specify image orientation
-    landscape = IMAGE_WIDTH > IMAGE_HEIGHT
-    portrait = IMAGE_WIDTH < IMAGE_HEIGHT
-    square = IMAGE_WIDTH == IMAGE_HEIGHT
-
     # Create Canvas
     canvas_width = 1140
     canvas_height = 690
     canvas = Canvas(app_window, width=canvas_width, height=canvas_height)
 
+    # Determine side proportions for proper scaling
+    width_proportion = canvas_width / IMAGE_WIDTH
+    height_proportion = canvas_height / IMAGE_HEIGHT
 
-    if landscape:
+    # Scale down image to the canvas size
+    if height_proportion < width_proportion:
 
-        # If image is wider than the canvas, reopen image and scale it down
-        if IMAGE_WIDTH > canvas_width:
-            RESIZED_WIDTH = canvas_width
-            RESIZED_HEIGHT = int((canvas_width / IMAGE_WIDTH) * IMAGE_HEIGHT)
-            image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA")
-                                       .resize(size=(RESIZED_WIDTH, RESIZED_HEIGHT)))
-            canvas.image = image
-            canvas.place(x=5, y=35)
-            canvas.create_image(canvas_width / 2, canvas_height / 2, image=image)
+        RESIZED_WIDTH = int(IMAGE_WIDTH * height_proportion)
+        RESIZED_HEIGHT = canvas_height
 
-    elif portrait:
+        image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA").resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
+        canvas.image = image
+        canvas.place(x=5, y=35)
+        canvas.create_image(canvas_width/2, canvas_height/2, image=image)
 
-        # If image is higher than the canvas, reopen image and scale it down
-        if IMAGE_HEIGHT > canvas_height:
-            RESIZED_HEIGHT = canvas_height
-            RESIZED_WIDTH = int((canvas_height / IMAGE_HEIGHT) * IMAGE_WIDTH)
-            image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA")
-                                       .resize(size=(RESIZED_WIDTH, RESIZED_HEIGHT)))
-            canvas.image = image
-            canvas.place(x=5, y=35)
-            canvas.create_image(canvas_width / 2, canvas_height / 2, image=image)
+    elif width_proportion < height_proportion:
 
-    elif square:
+        RESIZED_WIDTH = canvas_width
+        RESIZED_HEIGHT = int(IMAGE_HEIGHT * width_proportion)
 
-        # If image is larger than the canvas, reopen image and scale it down
-        if IMAGE_HEIGHT > canvas_height:
-            RESIZED_HEIGHT = canvas_height
-            RESIZED_WIDTH = canvas_height
-            image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA")
-                                       .resize(size=(RESIZED_WIDTH, RESIZED_HEIGHT)))
-            canvas.image = image
-            canvas.place(x=5, y=35)
-            canvas.create_image(canvas_width / 2, canvas_height / 2, image=image)
+        image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA").resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
+        canvas.image = image
+        canvas.place(x=5, y=35)
+        canvas.create_image(canvas_width/2, canvas_height/2, image=image)
 
 
 def update_preview(image):
@@ -130,43 +113,77 @@ def update_preview(image):
 
         if watermark_position == "Top-Left":
             drawn_text = ImageDraw.Draw(text)
-            drawn_text.text((100, 100), text=watermark_text, fill=color, align="left")
+            x = 10
+            y = 10
+            drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Top-Middle":
             drawn_text = ImageDraw.Draw(text)
-            drawn_text.text(((IMAGE_WIDTH / 2), 40), text=watermark_text, fill=color, align="center")
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            text_width = bbox[2] - bbox[0]
+            x = (IMAGE_WIDTH - text_width) / 2
+            y = 10
+            drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Top-Right":
             drawn_text = ImageDraw.Draw(text)
-            drawn_text.text(((IMAGE_WIDTH - 40), 40), text=watermark_text, fill=color, align="right")
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            text_width = bbox[2] - bbox[0]
+            x = IMAGE_WIDTH - text_width - 10
+            y = 10
+            drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Mid-Left":
             drawn_text = ImageDraw.Draw(text)
-            drawn_text.text((40, (IMAGE_HEIGHT / 2)), text=watermark_text, fill=color, align="left")
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            text_height = bbox[3] - bbox[1]
+            x = 10
+            y = (IMAGE_HEIGHT - text_height) / 2
+            drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Middle":
             drawn_text = ImageDraw.Draw(text)
-            drawn_text.text(((IMAGE_WIDTH / 2), (IMAGE_HEIGHT / 2)), text=watermark_text, fill=color,
-                            align="center")
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            text_width = bbox[2] - bbox[1]
+            text_height = bbox[3] - bbox[1]
+            x = (IMAGE_WIDTH - text_width) / 2
+            y = (IMAGE_HEIGHT - text_height) / 2
+            drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Mid-Right":
             drawn_text = ImageDraw.Draw(text)
-            drawn_text.text((IMAGE_WIDTH - 40, (IMAGE_HEIGHT / 2)), text=watermark_text, fill=color,
-                            align="right")
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            text_width = bbox[2] - bbox[1]
+            text_height = bbox[3] - bbox[1]
+            x = IMAGE_WIDTH - text_width - 10
+            y = (IMAGE_HEIGHT - text_height) / 2
+            drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Bottom-Left":
             drawn_text = ImageDraw.Draw(text)
-            drawn_text.text((40, (IMAGE_HEIGHT - 40)), text=watermark_text, fill=color, align="left")
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            text_height = bbox[3] - bbox[1]
+            x = 10
+            y = IMAGE_HEIGHT - text_height - 10
+            drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Bottom-Middle":
             drawn_text = ImageDraw.Draw(text)
-            drawn_text.text(((IMAGE_WIDTH / 2), (IMAGE_HEIGHT - 40)), text=watermark_text, fill=color,
-                            align="center")
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            text_width = bbox[2] - bbox[1]
+            text_height = bbox[3] - bbox[1]
+            x = (IMAGE_WIDTH - text_width) / 2
+            y = IMAGE_HEIGHT - text_height - 10
+            drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Bottom-Right":
             drawn_text = ImageDraw.Draw(text)
-            drawn_text.text(((IMAGE_WIDTH - 40), (IMAGE_HEIGHT - 40)), text=watermark_text, fill=color,
-                            align="right")
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            text_width = bbox[2] - bbox[1]
+            text_height = bbox[3] - bbox[1]
+            x = IMAGE_WIDTH - text_width - 10
+            y = IMAGE_HEIGHT - text_height - 10
+            drawn_text.text((x, y), text=watermark_text, fill=color)
 
         # Create watermarked image
         watermarked_image = ImageTk.PhotoImage(Image.alpha_composite(base_image, text).convert("RGBA")
