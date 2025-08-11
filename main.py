@@ -201,17 +201,18 @@ def update_preview(image):
         canvas.create_image(canvas_width / 2, (canvas_height / 2) + 5, image=watermarked_image)
 
 
-def save_image():
+def save_image(image):
 
-    # Ask user for the filename to save
-    file_to_save = filedialog.asksaveasfilename(filetypes=(("PNG Image", "*.png"),))
+    # Ask user for the location to save and provide an initial file name
+    file_to_save = filedialog.asksaveasfilename(filetypes=(("PNG Image", "*.png"),),
+                                                initialfile="wm_image.png")
+    if file_to_save:
 
-    # Save image
-    WATERMARKED_PIL_IMAGE.save(file_to_save, format="PNG")
+        # Save image
+        image.save(file_to_save, format="PNG")
 
-    # Open image in default image viewer application
-    with Image.open(file_to_save) as image:
-        image.show()
+        # Open image in default image viewer application
+        Image.open(file_to_save).show()
 
 
 # ------------------------------------------------------ UI SETUP ------------------------------------------------------
@@ -259,7 +260,7 @@ update_preview_button = Button(text="Update Preview",
 update_preview_button.place(x=804, y=10, anchor='w', width=150)
 
 # Save Image Button
-save_image_button = Button(text="Save Image", command=save_image, font=UI_FONT)
+save_image_button = Button(text="Save Image", command=lambda: save_image(image=WATERMARKED_PIL_IMAGE), font=UI_FONT)
 save_image_button.place(x=998, y=10, anchor='w', width=150)
 
 app_window.mainloop()
