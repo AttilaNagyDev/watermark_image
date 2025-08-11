@@ -3,7 +3,6 @@ from tkinter import *
 from tkinter import filedialog
 from tkinter.ttk import Combobox
 from PIL import Image, ImageDraw, ImageFont, ImageTk, ImageShow
-ImageDraw.ImageDraw.font = ImageFont.truetype("Arial.ttf", 36)
 
 UI_FONT = ("Arial", 14)
 IMAGE_FILE = None
@@ -48,7 +47,7 @@ def open_image():
     # Create Canvas
     canvas_width = 1140
     canvas_height = 690
-    canvas = Canvas(app_window, width=canvas_width, height=canvas_height)
+    canvas = Canvas(app_window, width=canvas_width, height=canvas_height + 5)
 
     # Determine side proportions for proper scaling
     width_proportion = canvas_width / IMAGE_WIDTH
@@ -58,22 +57,26 @@ def open_image():
     if height_proportion < width_proportion:
 
         RESIZED_WIDTH = int(IMAGE_WIDTH * height_proportion)
+        print(f"Resized Width: {RESIZED_WIDTH}")
         RESIZED_HEIGHT = canvas_height
+        print(f"Resized Height: {RESIZED_HEIGHT}")
 
         image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA").resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
         canvas.image = image
         canvas.place(x=5, y=35)
-        canvas.create_image(canvas_width/2, canvas_height/2, image=image)
+        canvas.create_image(canvas_width/2, (canvas_height/2) + 5, image=image)
 
     elif width_proportion < height_proportion:
 
         RESIZED_WIDTH = canvas_width
+        print(f"Resized Width: {RESIZED_WIDTH}")
         RESIZED_HEIGHT = int(IMAGE_HEIGHT * width_proportion)
+        print(f"Resized Height: {RESIZED_HEIGHT}")
 
         image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA").resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
         canvas.image = image
         canvas.place(x=5, y=35)
-        canvas.create_image(canvas_width/2, canvas_height/2, image=image)
+        canvas.create_image(canvas_width/2, (canvas_height/2) + 5, image=image)
 
 
 def update_preview(image):
@@ -82,7 +85,7 @@ def update_preview(image):
     # Create Canvas
     canvas_width = 1140
     canvas_height = 690
-    canvas = Canvas(app_window, width=canvas_width, height=canvas_height)
+    canvas = Canvas(app_window, width=canvas_width, height=canvas_height + 5)
 
     with Image.open(image).convert("RGBA") as base_image:
 
@@ -108,81 +111,85 @@ def update_preview(image):
         # Create coloured text layer
         text = Image.new("RGBA", size=base_image.size, color=(255, 255, 255, 0))
 
+        # Get Font size and set globally
+        font_size = int(watermark_text_size_list.get())
+        ImageDraw.ImageDraw.font = ImageFont.truetype("Arial.ttf", font_size)
+
         # Get watermark positon from the Combobox
         watermark_position = watermark_position_list.get()
 
         if watermark_position == "Top-Left":
             drawn_text = ImageDraw.Draw(text)
             x = 10
-            y = 10
+            y = 10 - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Top-Middle":
             drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
             text_width = bbox[2] - bbox[0]
             x = (IMAGE_WIDTH - text_width) / 2
-            y = 10
+            y = 10 - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Top-Right":
             drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
             text_width = bbox[2] - bbox[0]
             x = IMAGE_WIDTH - text_width - 10
-            y = 10
+            y = 10 - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Mid-Left":
             drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
-            text_height = bbox[3] - bbox[1]
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+            text_height = bbox[3] - bbox[0]
             x = 10
-            y = (IMAGE_HEIGHT - text_height) / 2
+            y = ((IMAGE_HEIGHT - text_height) / 2) - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Middle":
             drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
-            text_width = bbox[2] - bbox[1]
-            text_height = bbox[3] - bbox[1]
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+            text_width = bbox[2] - bbox[0]
+            text_height = bbox[3] - bbox[0]
             x = (IMAGE_WIDTH - text_width) / 2
-            y = (IMAGE_HEIGHT - text_height) / 2
+            y = ((IMAGE_HEIGHT - text_height) / 2) - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Mid-Right":
             drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
-            text_width = bbox[2] - bbox[1]
-            text_height = bbox[3] - bbox[1]
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+            text_width = bbox[2] - bbox[0]
+            text_height = bbox[3] - bbox[0]
             x = IMAGE_WIDTH - text_width - 10
-            y = (IMAGE_HEIGHT - text_height) / 2
+            y = ((IMAGE_HEIGHT - text_height) / 2) - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Bottom-Left":
             drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
-            text_height = bbox[3] - bbox[1]
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+            text_height = bbox[3] - bbox[0]
             x = 10
-            y = IMAGE_HEIGHT - text_height - 10
+            y = (IMAGE_HEIGHT - text_height - 10) - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Bottom-Middle":
             drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
-            text_width = bbox[2] - bbox[1]
-            text_height = bbox[3] - bbox[1]
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+            text_width = bbox[2] - bbox[0]
+            text_height = bbox[3] - bbox[0]
             x = (IMAGE_WIDTH - text_width) / 2
-            y = IMAGE_HEIGHT - text_height - 10
+            y = (IMAGE_HEIGHT - text_height - 10) - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
         elif watermark_position == "Bottom-Right":
             drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", 36))
-            text_width = bbox[2] - bbox[1]
-            text_height = bbox[3] - bbox[1]
+            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+            text_width = bbox[2] - bbox[0]
+            text_height = bbox[3] - bbox[0]
             x = IMAGE_WIDTH - text_width - 10
-            y = IMAGE_HEIGHT - text_height - 10
+            y = (IMAGE_HEIGHT - text_height - 10) - 5
             drawn_text.text((x, y), text=watermark_text, fill=color)
 
         # Create watermarked image
@@ -190,7 +197,7 @@ def update_preview(image):
                                                .resize(size=(RESIZED_WIDTH, RESIZED_HEIGHT)))
         canvas.image = watermarked_image
         canvas.place(x=5, y=35)
-        canvas.create_image(canvas_width / 2, canvas_height / 2, image=watermarked_image)
+        canvas.create_image(canvas_width/2, (canvas_height/2) + 5, image=watermarked_image)
 
 
 # ------------------------------------------------------ UI SETUP ------------------------------------------------------
@@ -206,29 +213,36 @@ open_image_button.place(x=5, y=10, anchor='w', width=150)
 
 # Watermark Text Field
 watermark_text_label = Label(text="Watermark text", font=UI_FONT)
-watermark_text_label.place(x=291, y=2, anchor='s')
+watermark_text_label.place(x=310, y=2, anchor='s')
 watermark_text_entry = Entry(bg="white", fg="black", font=UI_FONT, width=25)
-watermark_text_entry.place(x=291, y=27, anchor='s')
+watermark_text_entry.place(x=310, y=27, anchor='s')
+
+# Watermark Text Size
+watermark_text_size = Label(text="Size", font=UI_FONT)
+watermark_text_size.place(x=457, y=2, anchor='s')
+watermark_text_size_list = Combobox(app_window, values=("10", "12", "14", "16", "18", "20",
+                                                        "22", "24", "26", "28", "36", "48"), width=5)
+watermark_text_size_list.place(x=457, y=26, anchor='s')
 
 # Watermark Text Color
 watermark_text_color = Label(text="Watermark Text Color", font=UI_FONT)
-watermark_text_color.place(x=503, y=2, anchor='s')
-watermark_text_color_list = Combobox(app_window, values=("White", "Black", "Red", "Green", "Blue",), width=20)
-watermark_text_color_list.place(x=503, y=26, anchor='s')
+watermark_text_color.place(x=578, y=2, anchor='s')
+watermark_text_color_list = Combobox(app_window, values=("White", "Black", "Red", "Green", "Blue",), width=15)
+watermark_text_color_list.place(x=578, y=26, anchor='s')
 
 # Watermark Position
 watermark_position_label = Label(text="Watermark Position", font=UI_FONT)
-watermark_position_label.place(x=712, y=2, anchor='s')
+watermark_position_label.place(x=732, y=2, anchor='s')
 watermark_position_list = Combobox(app_window, values=("Top-Left", "Top-Middle", "Top-Right",
                                                        "Mid-Left", "Middle", "Mid-Right",
                                                        "Bottom-Left", "Bottom-Middle", "Bottom-Right"),
-                                   background="white", width=20)
-watermark_position_list.place(x=712, y=26, anchor='s')
+                                   background="white", width=12)
+watermark_position_list.place(x=732, y=26, anchor='s')
 
 # Update Preview Button
 update_preview_button = Button(text="Update Preview",
                                command=lambda: update_preview(image=IMAGE_FILE), font=UI_FONT)
-update_preview_button.place(x=817, y=10, anchor='w', width=150)
+update_preview_button.place(x=804, y=10, anchor='w', width=150)
 
 # Save Image Button
 save_image_button = Button(text="Save Image", command="", font=UI_FONT)
