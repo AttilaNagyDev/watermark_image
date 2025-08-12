@@ -10,6 +10,9 @@ IMAGE_HEIGHT = 0
 RESIZED_WIDTH = 0
 RESIZED_HEIGHT = 0
 WATERMARKED_PIL_IMAGE = None
+CANVAS_IMAGE = None
+CANVAS_WIDTH = 1140
+CANVAS_HEIGHT = 690
 
 
 # ----------------------------------------------- CENTER WINDOW ON SCREEN ----------------------------------------------
@@ -32,8 +35,8 @@ def center_window(window, width, height):
 def open_image():
     """Opens image in app window in the canvas"""
 
-    # Declare these global variables for later use
-    global IMAGE_WIDTH, IMAGE_HEIGHT, IMAGE_FILE, RESIZED_WIDTH, RESIZED_HEIGHT
+    # Import global variables
+    global IMAGE_FILE, IMAGE_WIDTH, IMAGE_HEIGHT, RESIZED_WIDTH, RESIZED_HEIGHT, CANVAS_IMAGE
 
     # Select an image file
     IMAGE_FILE = filedialog.askopenfilename(filetypes=(("JPG", "*.jpg"), ("JPEG", "*.jpeg"), ("PNG", "*.png")))
@@ -44,48 +47,42 @@ def open_image():
     # Get source image dimensions
     IMAGE_WIDTH, IMAGE_HEIGHT = source_image.size
 
-    # Create Canvas
-    canvas_width = 1140
-    canvas_height = 690
-    canvas = Canvas(app_window, width=canvas_width, height=canvas_height + 5)
+    # Only scale image if its width or height are larger than the canvas
+    if IMAGE_WIDTH > CANVAS_WIDTH or IMAGE_HEIGHT > CANVAS_HEIGHT:
 
-    # Determine side proportions for proper scaling
-    width_proportion = canvas_width / IMAGE_WIDTH
-    height_proportion = canvas_height / IMAGE_HEIGHT
+        # Determine side proportions for proper scaling
+        width_proportion = CANVAS_WIDTH / IMAGE_WIDTH
+        height_proportion = CANVAS_HEIGHT / IMAGE_HEIGHT
 
-    # Scale down image to the canvas size
-    if height_proportion < width_proportion:
+        # Scale down image to the canvas size
+        if height_proportion < width_proportion:
 
-        RESIZED_WIDTH = int(IMAGE_WIDTH * height_proportion)
-        RESIZED_HEIGHT = canvas_height
+            RESIZED_WIDTH = int(IMAGE_WIDTH * height_proportion)
+            RESIZED_HEIGHT = CANVAS_HEIGHT
 
-        image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA").resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
-        canvas.image = image
-        canvas.place(x=5, y=35)
-        canvas.create_image(canvas_width/2, (canvas_height/2) + 5, image=image)
+            CANVAS_IMAGE = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA")
+                                              .resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
+            canvas.image = CANVAS_IMAGE
+            canvas.create_image(CANVAS_WIDTH/2, (CANVAS_HEIGHT/2) + 5, image=CANVAS_IMAGE)
 
-    elif width_proportion < height_proportion:
+        elif width_proportion < height_proportion:
 
-        RESIZED_WIDTH = canvas_width
-        RESIZED_HEIGHT = int(IMAGE_HEIGHT * width_proportion)
+            RESIZED_WIDTH = CANVAS_WIDTH
+            RESIZED_HEIGHT = int(IMAGE_HEIGHT * width_proportion)
 
-        image = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA").resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
-        canvas.image = image
-        canvas.place(x=5, y=35)
-        canvas.create_image(canvas_width/2, (canvas_height/2) + 5, image=image)
+            CANVAS_IMAGE = ImageTk.PhotoImage(Image.open(IMAGE_FILE).convert("RGBA")
+                                              .resize((RESIZED_WIDTH, RESIZED_HEIGHT)))
+            canvas.image = CANVAS_IMAGE
+            canvas.create_image(CANVAS_WIDTH/2, (CANVAS_HEIGHT/2) + 5, image=CANVAS_IMAGE)
 
 
 def update_preview(image):
     """Update preview image with the watermark on it"""
 
-    # Create Canvas
-    canvas_width = 1140
-    canvas_height = 690
-    canvas = Canvas(app_window, width=canvas_width, height=canvas_height + 5)
-
+    # Reopen Image for editing
     with Image.open(image).convert("RGBA") as base_image:
 
-        global WATERMARKED_PIL_IMAGE
+        global WATERMARKED_PIL_IMAGE, CANVAS_IMAGE
 
         # Get the watermark text
         watermark_text = watermark_text_entry.get()
@@ -116,6 +113,7 @@ def update_preview(image):
         # Get watermark positon from the Combobox
         watermark_position = watermark_position_list.get()
 
+        # Place watermark to the required position
         if watermark_position == "Top-Left":
             drawn_text = ImageDraw.Draw(text)
             x = 10
@@ -194,11 +192,10 @@ def update_preview(image):
         WATERMARKED_PIL_IMAGE = Image.alpha_composite(base_image, text).convert("RGBA")
 
         # Display in canvas
-        watermarked_image = ImageTk.PhotoImage(WATERMARKED_PIL_IMAGE.resize(
+        CANVAS_IMAGE = ImageTk.PhotoImage(WATERMARKED_PIL_IMAGE.resize(
             (RESIZED_WIDTH, RESIZED_HEIGHT)))
-        canvas.image = watermarked_image
-        canvas.place(x=5, y=35)
-        canvas.create_image(canvas_width / 2, (canvas_height / 2) + 5, image=watermarked_image)
+        canvas.image = CANVAS_IMAGE
+        canvas.create_image(CANVAS_WIDTH / 2, (CANVAS_HEIGHT / 2) + 5, image=CANVAS_IMAGE)
 
 
 def save_image(image):
@@ -206,6 +203,7 @@ def save_image(image):
     # Ask user for the location to save and provide an initial file name
     file_to_save = filedialog.asksaveasfilename(filetypes=(("PNG Image", "*.png"),),
                                                 initialfile="wm_image.png")
+
     if file_to_save:
 
         # Save image
@@ -262,5 +260,10 @@ update_preview_button.place(x=804, y=10, anchor='w', width=150)
 # Save Image Button
 save_image_button = Button(text="Save Image", command=lambda: save_image(image=WATERMARKED_PIL_IMAGE), font=UI_FONT)
 save_image_button.place(x=998, y=10, anchor='w', width=150)
+
+# Create Canvas
+canvas = Canvas(app_window, width=CANVAS_WIDTH, height=CANVAS_HEIGHT + 5)
+# canvas.image =
+canvas.place(x=5, y=35)
 
 app_window.mainloop()
