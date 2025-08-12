@@ -263,7 +263,8 @@ save_image_button.place(x=998, y=10, anchor='w', width=150)
 
 # Create Canvas
 canvas = Canvas(app_window, width=CANVAS_WIDTH, height=CANVAS_HEIGHT + 5)
-# canvas.image =
+placeholder_img = PhotoImage(file="placeholder.png")
+canvas.create_image(CANVAS_WIDTH / 2, (CANVAS_HEIGHT / 2) + 5, image=placeholder_img)
 canvas.place(x=5, y=35)
 
 app_window.mainloop()
