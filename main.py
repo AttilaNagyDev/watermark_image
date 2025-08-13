@@ -4,6 +4,7 @@ from tkinter.ttk import Combobox
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 
 UI_FONT = ("Arial", 14)
+ERROR_MESSAGE = ("Arial", 20)
 IMAGE_FILE = None
 IMAGE_WIDTH = 0
 IMAGE_HEIGHT = 0
@@ -34,6 +35,13 @@ def center_window(window, width, height):
 # -------------------------------------------------- IMAGE PROCESSING --------------------------------------------------
 def open_image():
     """Opens image in app window in the canvas"""
+
+    # Clear Canvas before placing the image
+    canvas.delete(ALL)
+
+    # If there was an error message, hide it
+    if error_message:
+        error_message.place_forget()
 
     # Import global variables
     global IMAGE_FILE, IMAGE_WIDTH, IMAGE_HEIGHT, RESIZED_WIDTH, RESIZED_HEIGHT, CANVAS_IMAGE
@@ -79,123 +87,131 @@ def open_image():
 def update_preview(image):
     """Update preview image with the watermark on it"""
 
-    # Reopen Image for editing
-    with Image.open(image).convert("RGBA") as base_image:
+    if image:
 
-        global WATERMARKED_PIL_IMAGE, CANVAS_IMAGE
+        # Reopen Image for editing
+        with Image.open(image).convert("RGBA") as base_image:
 
-        # Get the watermark text
-        watermark_text = watermark_text_entry.get()
+            global WATERMARKED_PIL_IMAGE, CANVAS_IMAGE
 
-        # Get watermark text color
-        watermark_color = watermark_text_color_list.get()
+            # Get the watermark text
+            watermark_text = watermark_text_entry.get()
 
-        # Determine text color
-        color = ()
-        if watermark_color == "White":
-            color = (255, 255, 255, 200)
-        elif watermark_color == "Black":
-            color = (0, 0, 0, 200)
-        elif watermark_color == "Red":
-            color = (255, 0, 0, 200)
-        elif watermark_color == "Green":
-            color = (0, 255, 0, 200)
-        elif watermark_color == "Blue":
-            color = (0, 0, 255, 200)
+            # Get watermark text color
+            watermark_color = watermark_text_color_list.get()
 
-        # Create coloured text layer
-        text = Image.new("RGBA", size=base_image.size, color=(255, 255, 255, 0))
+            # Determine text color
+            color = ()
+            if watermark_color == "White":
+                color = (255, 255, 255, 200)
+            elif watermark_color == "Black":
+                color = (0, 0, 0, 200)
+            elif watermark_color == "Red":
+                color = (255, 0, 0, 200)
+            elif watermark_color == "Green":
+                color = (0, 255, 0, 200)
+            elif watermark_color == "Blue":
+                color = (0, 0, 255, 200)
 
-        # Get Font size and set globally
-        font_size = int(watermark_text_size_list.get())
-        ImageDraw.ImageDraw.font = ImageFont.truetype("Arial.ttf", font_size)
+            # Create coloured text layer
+            text = Image.new("RGBA", size=base_image.size, color=(255, 255, 255, 0))
 
-        # Get watermark positon from the Combobox
-        watermark_position = watermark_position_list.get()
+            # Get Font size and set globally
+            font_size = int(watermark_text_size_list.get())
+            ImageDraw.ImageDraw.font = ImageFont.truetype("Arial.ttf", font_size)
 
-        # Place watermark to the required position
-        if watermark_position == "Top-Left":
-            drawn_text = ImageDraw.Draw(text)
-            x = 10
-            y = 10 - 5
-            drawn_text.text((x, y), text=watermark_text, fill=color)
+            # Get watermark positon from the Combobox
+            watermark_position = watermark_position_list.get()
 
-        elif watermark_position == "Top-Middle":
-            drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
-            text_width = bbox[2] - bbox[0]
-            x = (IMAGE_WIDTH - text_width) / 2
-            y = 10 - 5
-            drawn_text.text((x, y), text=watermark_text, fill=color)
+            # Place watermark to the required position
+            if watermark_position == "Top-Left":
+                drawn_text = ImageDraw.Draw(text)
+                x = 10
+                y = 10 - 5
+                drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        elif watermark_position == "Top-Right":
-            drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
-            text_width = bbox[2] - bbox[0]
-            x = IMAGE_WIDTH - text_width - 10
-            y = 10 - 5
-            drawn_text.text((x, y), text=watermark_text, fill=color)
+            elif watermark_position == "Top-Middle":
+                drawn_text = ImageDraw.Draw(text)
+                bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+                text_width = bbox[2] - bbox[0]
+                x = (IMAGE_WIDTH - text_width) / 2
+                y = 10 - 5
+                drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        elif watermark_position == "Mid-Left":
-            drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
-            text_height = bbox[3] - bbox[0]
-            x = 10
-            y = ((IMAGE_HEIGHT - text_height) / 2) - 5
-            drawn_text.text((x, y), text=watermark_text, fill=color)
+            elif watermark_position == "Top-Right":
+                drawn_text = ImageDraw.Draw(text)
+                bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+                text_width = bbox[2] - bbox[0]
+                x = IMAGE_WIDTH - text_width - 10
+                y = 10 - 5
+                drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        elif watermark_position == "Middle":
-            drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
-            text_width = bbox[2] - bbox[0]
-            text_height = bbox[3] - bbox[0]
-            x = (IMAGE_WIDTH - text_width) / 2
-            y = ((IMAGE_HEIGHT - text_height) / 2) - 5
-            drawn_text.text((x, y), text=watermark_text, fill=color)
+            elif watermark_position == "Mid-Left":
+                drawn_text = ImageDraw.Draw(text)
+                bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+                text_height = bbox[3] - bbox[0]
+                x = 10
+                y = ((IMAGE_HEIGHT - text_height) / 2) - 5
+                drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        elif watermark_position == "Mid-Right":
-            drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
-            text_width = bbox[2] - bbox[0]
-            text_height = bbox[3] - bbox[0]
-            x = IMAGE_WIDTH - text_width - 10
-            y = ((IMAGE_HEIGHT - text_height) / 2) - 5
-            drawn_text.text((x, y), text=watermark_text, fill=color)
+            elif watermark_position == "Middle":
+                drawn_text = ImageDraw.Draw(text)
+                bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+                text_width = bbox[2] - bbox[0]
+                text_height = bbox[3] - bbox[0]
+                x = (IMAGE_WIDTH - text_width) / 2
+                y = ((IMAGE_HEIGHT - text_height) / 2) - 5
+                drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        elif watermark_position == "Bottom-Left":
-            drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
-            text_height = bbox[3] - bbox[0]
-            x = 10
-            y = (IMAGE_HEIGHT - text_height - 10) - 5
-            drawn_text.text((x, y), text=watermark_text, fill=color)
+            elif watermark_position == "Mid-Right":
+                drawn_text = ImageDraw.Draw(text)
+                bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+                text_width = bbox[2] - bbox[0]
+                text_height = bbox[3] - bbox[0]
+                x = IMAGE_WIDTH - text_width - 10
+                y = ((IMAGE_HEIGHT - text_height) / 2) - 5
+                drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        elif watermark_position == "Bottom-Middle":
-            drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
-            text_width = bbox[2] - bbox[0]
-            text_height = bbox[3] - bbox[0]
-            x = (IMAGE_WIDTH - text_width) / 2
-            y = (IMAGE_HEIGHT - text_height - 10) - 5
-            drawn_text.text((x, y), text=watermark_text, fill=color)
+            elif watermark_position == "Bottom-Left":
+                drawn_text = ImageDraw.Draw(text)
+                bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+                text_height = bbox[3] - bbox[0]
+                x = 10
+                y = (IMAGE_HEIGHT - text_height - 10) - 5
+                drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        elif watermark_position == "Bottom-Right":
-            drawn_text = ImageDraw.Draw(text)
-            bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
-            text_width = bbox[2] - bbox[0]
-            text_height = bbox[3] - bbox[0]
-            x = IMAGE_WIDTH - text_width - 10
-            y = (IMAGE_HEIGHT - text_height - 10) - 5
-            drawn_text.text((x, y), text=watermark_text, fill=color)
+            elif watermark_position == "Bottom-Middle":
+                drawn_text = ImageDraw.Draw(text)
+                bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+                text_width = bbox[2] - bbox[0]
+                text_height = bbox[3] - bbox[0]
+                x = (IMAGE_WIDTH - text_width) / 2
+                y = (IMAGE_HEIGHT - text_height - 10) - 5
+                drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        # Create watermarked PIL image
-        WATERMARKED_PIL_IMAGE = Image.alpha_composite(base_image, text).convert("RGBA")
+            elif watermark_position == "Bottom-Right":
+                drawn_text = ImageDraw.Draw(text)
+                bbox = drawn_text.textbbox((0, 0), watermark_text, font=ImageFont.truetype("Arial.ttf", font_size))
+                text_width = bbox[2] - bbox[0]
+                text_height = bbox[3] - bbox[0]
+                x = IMAGE_WIDTH - text_width - 10
+                y = (IMAGE_HEIGHT - text_height - 10) - 5
+                drawn_text.text((x, y), text=watermark_text, fill=color)
 
-        # Display in canvas
-        CANVAS_IMAGE = ImageTk.PhotoImage(WATERMARKED_PIL_IMAGE.resize(
-            (RESIZED_WIDTH, RESIZED_HEIGHT)))
-        canvas.image = CANVAS_IMAGE
-        canvas.create_image(CANVAS_WIDTH / 2, (CANVAS_HEIGHT / 2) + 5, image=CANVAS_IMAGE)
+            # Create watermarked PIL image
+            WATERMARKED_PIL_IMAGE = Image.alpha_composite(base_image, text).convert("RGBA")
+
+            # Display in canvas
+            CANVAS_IMAGE = ImageTk.PhotoImage(WATERMARKED_PIL_IMAGE.resize(
+                (RESIZED_WIDTH, RESIZED_HEIGHT)))
+            canvas.image = CANVAS_IMAGE
+            canvas.create_image(CANVAS_WIDTH / 2, (CANVAS_HEIGHT / 2) + 5, image=CANVAS_IMAGE)
+
+    else:
+
+        # Display Error Message to user if there's no image opened
+        error_message.place(x=600, y=50, anchor='center')
+
 
 
 def save_image(image):
@@ -224,11 +240,16 @@ center_window(app_window, 1200, 800)
 open_image_button = Button(text="Open Image", command=open_image, font=UI_FONT, takefocus=True)
 open_image_button.place(x=5, y=10, anchor='w', width=150)
 
+
 # Watermark Text Field
 watermark_text_label = Label(text="Watermark text", font=UI_FONT)
 watermark_text_label.place(x=310, y=2, anchor='s')
 watermark_text_entry = Entry(bg="white", fg="black", font=UI_FONT, width=25)
 watermark_text_entry.place(x=310, y=27, anchor='s')
+
+# Show an initial value
+watermark_text_entry.insert(0, "Your Watermark Text")
+
 
 # Watermark Text Size
 watermark_text_size = Label(text="Size", font=UI_FONT)
@@ -237,11 +258,19 @@ watermark_text_size_list = Combobox(app_window, values=("10", "12", "14", "16", 
                                                         "22", "24", "26", "28", "36", "48"), width=5)
 watermark_text_size_list.place(x=457, y=26, anchor='s')
 
+# Show an initial value
+watermark_text_size_list.current(5)
+
+
 # Watermark Text Color
 watermark_text_color = Label(text="Watermark Text Color", font=UI_FONT)
 watermark_text_color.place(x=578, y=2, anchor='s')
 watermark_text_color_list = Combobox(app_window, values=("White", "Black", "Red", "Green", "Blue",), width=15)
 watermark_text_color_list.place(x=578, y=26, anchor='s')
+
+# Show an initial value
+watermark_text_color_list.current(3)
+
 
 # Watermark Position
 watermark_position_label = Label(text="Watermark Position", font=UI_FONT)
@@ -252,19 +281,29 @@ watermark_position_list = Combobox(app_window, values=("Top-Left", "Top-Middle",
                                    background="white", width=12)
 watermark_position_list.place(x=732, y=26, anchor='s')
 
+# Show an initial value
+watermark_position_list.current(8)
+
+
 # Update Preview Button
 update_preview_button = Button(text="Update Preview",
                                command=lambda: update_preview(image=IMAGE_FILE), font=UI_FONT)
 update_preview_button.place(x=804, y=10, anchor='w', width=150)
 
+
 # Save Image Button
 save_image_button = Button(text="Save Image", command=lambda: save_image(image=WATERMARKED_PIL_IMAGE), font=UI_FONT)
 save_image_button.place(x=998, y=10, anchor='w', width=150)
+
 
 # Create Canvas
 canvas = Canvas(app_window, width=CANVAS_WIDTH, height=CANVAS_HEIGHT + 5)
 placeholder_img = PhotoImage(file="placeholder.png")
 canvas.create_image(CANVAS_WIDTH / 2, (CANVAS_HEIGHT / 2) + 5, image=placeholder_img)
 canvas.place(x=5, y=35)
+
+
+# Error message
+error_message = Label(text="Open an image first, then you can start working :)", font=ERROR_MESSAGE, fg='#E1253F')
 
 app_window.mainloop()
