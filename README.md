@@ -18,10 +18,7 @@ No Photoshop skills required 😅
 
 1. Clone this repo
 2. Make sure you have Python installed 
-3. Install dependencies
-    ```
-    pip install pillow
-    ```
+3. Install dependencies `pip install pillow`
 4. Start the app
 
 ## 🎨 Usage
